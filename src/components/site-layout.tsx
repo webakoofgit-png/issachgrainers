@@ -4,7 +4,8 @@ import { Menu, X, ChevronDown, ArrowUpRight, ArrowUp, Phone, Mail } from "lucide
 import { products, documents } from "@/lib/catalog";
 function Logo() {
   return (
-    <Link className="brand" to="/" aria-label="Isaac Grainger home">
+    <Link className="brand" to="/" aria-label="Access Floor – Isaac Grainger home">
+      <span>Access Floor</span>
       <img src="/images/logo.png" alt="Isaac H. Grainger's" />
     </Link>
   );
