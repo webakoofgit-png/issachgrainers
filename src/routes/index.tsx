@@ -1,18 +1,9 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Factory,
-  ShieldCheck,
-  Settings2,
-  Headset,
-  Pause,
-  Play,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Factory, ShieldCheck, Settings2, Headset } from "lucide-react";
 import { ProductGrid } from "@/components/catalog";
 export const Route = createFileRoute("/")({ component: Index });
-const slideDuration = 6000;
+const slideDuration = 3000;
 const slides = [
   [
     "British engineering since 1864",
@@ -85,30 +76,13 @@ const benefits = [
 
 function Hero() {
   const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const [touching, setTouching] = useState(false);
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setPlaying(!motion.matches);
-    const updateVisibility = () => setVisible(!document.hidden);
-    updateMotion();
-    updateVisibility();
-    motion.addEventListener("change", updateMotion);
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => {
-      motion.removeEventListener("change", updateMotion);
-      document.removeEventListener("visibilitychange", updateVisibility);
-    };
-  }, []);
-  useEffect(() => {
-    if (!playing || !visible || touching) return;
     const timer = window.setTimeout(
       () => setSlide((current) => (current + 1) % slides.length),
       slideDuration,
     );
     return () => window.clearTimeout(timer);
-  }, [playing, visible, touching, slide]);
+  }, [slide]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   function move(direction: number) {
     setSlide((current) => (current + direction + slides.length) % slides.length);
@@ -119,21 +93,15 @@ function Hero() {
       className="feature"
       aria-label="Highlights"
       aria-roledescription="carousel"
-      onFocus={(event) => {
-        if (event.target.matches(":focus-visible")) setPlaying(false);
-      }}
       onTouchStart={(event) => {
-        setTouching(true);
         const touch = event.touches[0];
         swipe.current =
           touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
       }}
       onTouchCancel={() => {
-        setTouching(false);
         swipe.current = null;
       }}
       onTouchEnd={(event) => {
-        setTouching(false);
         const start = swipe.current;
         swipe.current = null;
         const end = event.changedTouches[0];
@@ -155,7 +123,7 @@ function Hero() {
         />
       ))}
       <div className="wrap stage">
-        <div className="copy" aria-live={playing ? "off" : "polite"} aria-atomic="true">
+        <div className="copy" aria-live="off" aria-atomic="true">
           <div className="eyebrow">{label}</div>
           <h1>
             {line}
@@ -195,12 +163,6 @@ function Hero() {
             />
           </div>
           0{slides.length}
-          <button
-            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-            onClick={() => setPlaying((value) => !value)}
-          >
-            {playing ? <Pause /> : <Play />}
-          </button>
         </div>
       </div>
     </section>
