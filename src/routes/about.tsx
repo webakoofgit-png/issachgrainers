@@ -1,7 +1,8 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeading } from "@/components/site-layout";
 import { pageHead } from "@/lib/catalog";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useState } from "react";
 const title = "About us";
 const intro =
   "Six generations of British engineering, from a Netherton smithy to raised access floors.";
@@ -9,6 +10,89 @@ export const Route = createFileRoute("/about")({
   component: Page,
   head: () => pageHead(title, intro),
 });
+const milestones = [
+  [
+    "1864",
+    "Stephen Grainger opened a smithy in Netherton, forging fittings for water, gas and steam pipes.",
+  ],
+  [
+    "1905",
+    "The workshop installed its first Samuel Platt tapping machine, bringing mechanised threading to the business.",
+  ],
+  [
+    "1931–1956",
+    "Mary Grainger took over after Isaac’s death. The next generation incorporated the business and expanded the factory.",
+  ],
+  [
+    "1970s–1980s",
+    "Grainger began supplying the raised access flooring industry. Ivan and Robin Grainger joined the business.",
+  ],
+  [
+    "2000",
+    "After a century at Baptist End Works, production moved to Century Works in Cradley Heath.",
+  ],
+  [
+    "2014–2024",
+    "Grainger marked its 150th anniversary and developed its ISO management systems. A sixth generation joined the family business.",
+  ],
+  ["2025", "Swift Leveller brought adjustable foundations to sheds and garden buildings."],
+] as const;
+
+const photographs = [
+  [
+    "newheadold-2",
+    "The Grainger works",
+    "Historic factory frontage with the Isaac H. Grainger & Son sign",
+  ],
+  ["sales-ledger", "The sales ledger", "Handwritten entries in Grainger’s sales ledger"],
+  ["design3new", "On the factory floor", "A Grainger engineer welding a pedestal in the workshop"],
+] as const;
+
+function History() {
+  const [photo, setPhoto] = useState(0);
+  const [file, caption, alt] = photographs[photo] ?? photographs[0];
+  function changePhoto(direction: number) {
+    setPhoto((current) => (current + direction + photographs.length) % photographs.length);
+  }
+  return (
+    <section id="history" className="wrap blockpad heritage" aria-labelledby="history-title">
+      <div className="heritage-intro">
+        <div className="eyebrow">Since 1864</div>
+        <h2 id="history-title">Our history</h2>
+        <p>
+          Six generations of the Grainger family have made metal fittings in the Black Country, from
+          forged pipework to the pedestals beneath Britain’s landmarks.
+        </p>
+        <figure className="heritage-gallery" aria-label="Grainger photographs">
+          <img loading="lazy" src={"/images/" + file + ".jpg"} alt={alt} />
+          <figcaption>
+            <span aria-live="polite" aria-atomic="true">
+              <small>
+                0{photo + 1} / 0{photographs.length}
+              </small>
+              {caption}
+            </span>
+            <button aria-label="Previous photograph" onClick={() => changePhoto(-1)}>
+              <ArrowLeft size={19} />
+            </button>
+            <button aria-label="Next photograph" onClick={() => changePhoto(1)}>
+              <ArrowRight size={19} />
+            </button>
+          </figcaption>
+        </figure>
+      </div>
+      <ol className="milestones" aria-label="Company milestones">
+        {milestones.map(([period, description]) => (
+          <li key={period}>
+            <h3>{period}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Page() {
   const principles = [
     [
@@ -70,41 +154,7 @@ function Page() {
         </div>
       </section>
 
-      <section className="wrap blockpad history">
-        <div className="photo-pair archive">
-          <img loading="lazy" src="/images/newheadold-2.jpg" alt="Grainger company archive" />
-          <img loading="lazy" src="/images/sales-ledger.jpg" alt="Historic sales ledger" />
-        </div>
-        <div className="eyebrow">Since 1864</div>
-        <h2>Our history</h2>
-        <p>
-          <b>1864</b> Stephen Grainger opened a smithy in Netherton, forging fittings for water, gas
-          and steam pipes.
-        </p>
-        <p>
-          <b>1905</b> The first Samuel Platt tapping machine brought mechanised threading into the
-          workshop.
-        </p>
-        <p>
-          <b>1931–1956</b> Mary Grainger took over after Isaac’s death. The next generation
-          incorporated the business and expanded factory capacity.
-        </p>
-        <p>
-          <b>1970s and 1980s</b> The company began supplying the raised access flooring industry.
-          Ivan and Robin Grainger joined the business.
-        </p>
-        <p>
-          <b>2000</b> After a century at Baptist End Works, production moved to Century Works in
-          Cradley Heath.
-        </p>
-        <p>
-          <b>2014–2024</b> Grainger celebrated 150 years in business and developed its ISO
-          management systems. A sixth generation joined the family business.
-        </p>
-        <p>
-          <b>2025</b> Swift Leveller brought adjustable foundations to sheds and garden buildings.
-        </p>
-      </section>
+      <History />
       <section className="tint">
         <div className="wrap blockpad split">
           <img

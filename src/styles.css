@@ -300,7 +300,17 @@ footer,
 .feature:after {
   top: auto;
   height: var(--photo-height);
-  object-position: 78% center;
+  object-position: center;
+}
+.scene {
+  opacity: 0;
+}
+.scene[data-active="true"] {
+  opacity: 1;
+}
+.scene[data-image="design3new"],
+.scene[data-image="design-new"] {
+  object-position: 68% center;
 }
 .feature:after,
 .page-heading:after {
@@ -330,6 +340,7 @@ h1 span,
   text-wrap: initial;
 }
 .copy p {
+  min-height: 3lh;
   color: #e0e8e8;
   line-height: 1.55;
   font-size: 16px;
@@ -367,12 +378,11 @@ h1 span,
   margin-left: 6px;
 }
 .track {
-  width: 64px;
+  width: clamp(42px, 14vw, 70px);
   background: #ffffff65;
   height: 2px;
 }
 .track div {
-  width: 33.333%;
   background: var(--mint);
   height: 100%;
 }
@@ -573,12 +583,144 @@ article small,
   gap: 16px;
   margin-top: 28px;
 }
-.photo-pair.archive {
-  margin: 0 0 32px;
+/* About page history */
+.heritage {
+  display: grid;
+  gap: 42px;
+  align-items: start;
 }
-.archive img {
-  aspect-ratio: 2;
-  filter: grayscale(1);
+.heritage h2 {
+  margin-bottom: 18px;
+}
+.heritage p {
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: clamp(16px, 1.1vw, 19px);
+  max-width: 60ch;
+}
+.heritage-gallery {
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: clamp(24px, 2.6vw, 44px);
+  background: var(--night);
+  color: white;
+}
+.heritage-gallery img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+}
+.heritage-gallery img[src$="newheadold-2.jpg"] {
+  object-position: 81% center;
+  filter: grayscale(1) brightness(2.15) contrast(0.94) sepia(0.16);
+}
+.heritage-gallery img[src$="sales-ledger.jpg"] {
+  background: #ebe8e2;
+  object-fit: contain;
+}
+.heritage-gallery figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px clamp(14px, 2vw, 30px);
+  background: var(--ink);
+}
+.heritage-gallery span {
+  margin-right: auto;
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 600;
+}
+.heritage-gallery small {
+  display: block;
+  color: var(--mint);
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 3px;
+}
+.heritage-gallery button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff65;
+}
+.heritage-gallery button:is(:hover, :focus-visible) {
+  background: var(--mint);
+  color: var(--ink);
+}
+.milestones {
+  --year-size: clamp(23px, 1.9vw, 32px);
+  --dot-y: calc(var(--year-size) * 0.6);
+}
+.milestones li {
+  position: relative;
+  padding-left: clamp(32px, 3.4vw, 58px);
+}
+.milestones li:not(:last-child) {
+  padding-bottom: clamp(24px, 2.2vw, 38px);
+}
+.milestones li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: var(--dot-y);
+  height: 100%;
+  width: 2px;
+  background: #b8dfd6;
+}
+.milestones li::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: calc(var(--dot-y) - 7px);
+  width: 14px;
+  height: 14px;
+  background: var(--teal);
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px var(--teal);
+  border-radius: 50%;
+}
+.milestones li:first-child::after {
+  box-shadow:
+    0 0 0 1px var(--teal),
+    0 0 0 6px #dcf8f0;
+}
+.milestones h3 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font:
+    700 var(--year-size)/1.2 Archivo,
+    Arial,
+    sans-serif;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.milestones h3::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+@media (min-width: 820px) {
+  .heritage {
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: 8%;
+  }
+  .heritage-intro {
+    position: sticky;
+    top: calc(var(--header) + 24px);
+  }
+  .heritage-gallery img {
+    aspect-ratio: 1.38;
+  }
+}
+@media (min-width: 1000px) {
+  .heritage-intro {
+    top: 40px;
+  }
 }
 .showcase {
   row-gap: 30px;
@@ -956,6 +1098,9 @@ footer .brand img {
   }
 }
 @media (min-width: 520px) {
+  .copy p {
+    min-height: 2lh;
+  }
   :root {
     --header: 76px;
   }
@@ -1025,6 +1170,9 @@ footer .brand img {
   }
 }
 @media (min-width: 720px) {
+  .copy p {
+    min-height: 3lh;
+  }
   :root {
     --gutter: 4.5vw;
   }
@@ -1063,12 +1211,20 @@ footer .brand img {
   .scene,
   .feature:after {
     height: 100%;
-    object-position: 63% center;
+  }
+  .scene {
+    left: auto;
+    width: 71%;
+  }
+  .scene[data-image="caravan-stand"] {
+    width: 56%;
+    object-position: center;
+    mask-image: linear-gradient(to right, transparent, black 28%);
   }
   .feature:after {
     background:
-      linear-gradient(90deg, #02181cdb, #031b20a3 39%, transparent 72%),
-      linear-gradient(0deg, #00151a5e, transparent 30%);
+      linear-gradient(90deg, var(--night) 29%, #031c20ee 44%, #031c2070 60%, transparent 80%),
+      linear-gradient(0deg, #00151a70, transparent 30%);
   }
   .stage {
     min-height: clamp(510px, 53vw, 580px);
@@ -1283,6 +1439,9 @@ footer .brand img {
 }
 /* Desktop navigation */
 @media (min-width: 1000px) {
+  .copy p {
+    min-height: 2lh;
+  }
   :root {
     --header: 86px;
     scroll-padding-top: 8px;
@@ -1488,6 +1647,9 @@ footer .brand img {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition: opacity 0.75s ease;
+  }
   .track div,
   .product img,
   .action {

@@ -1,8 +1,18 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Factory, ShieldCheck, Settings2, Headset } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Factory,
+  ShieldCheck,
+  Settings2,
+  Headset,
+  Pause,
+  Play,
+} from "lucide-react";
 import { ProductGrid } from "@/components/catalog";
 export const Route = createFileRoute("/")({ component: Index });
+const slideDuration = 6000;
 const slides = [
   [
     "British engineering since 1864",
@@ -10,7 +20,7 @@ const slides = [
     "Flooring",
     "Pedestals",
     "The UK's sole manufacturer of raised access flooring pedestals, tested and approved for all major systems.",
-    "hero.webp",
+    "maxresdefault",
     "Explore products",
     "/products",
   ],
@@ -19,10 +29,40 @@ const slides = [
     "Designed and",
     "made in",
     "Britain",
-    "From standard components to bespoke parts, our engineers design and manufacture every pedestal in the UK.",
-    "newmanufacturepic.jpg",
+    "Our UK engineers design and make standard and bespoke pedestals in Cradley Heath.",
+    "design3new",
     "Our process",
     "/manufacturing",
+  ],
+  [
+    "Caravan supports",
+    "Adjustable",
+    "Caravan",
+    "Stands",
+    "Compare six sizes of axle stand for static caravans, luxury lodges and mobile homes.",
+    "caravan-stand",
+    "Explore stands",
+    "/products/caravan-stands",
+  ],
+  [
+    "Our people",
+    "Meet the team",
+    "at",
+    "Grainger’s",
+    "Get to know the people behind our production, technical support and customer service.",
+    "design-new",
+    "Our team",
+    "/team",
+  ],
+  [
+    "Bespoke engineering",
+    "Made to your",
+    "exact",
+    "specification",
+    "Ask our engineers about custom heights, finishes and specialist floor supports.",
+    "newmanufacturepic",
+    "Get in touch",
+    "/contact",
   ],
   [
     "Featured projects",
@@ -30,7 +70,7 @@ const slides = [
     "British",
     "landmarks",
     "Explore the flooring systems beneath The Shard, Birmingham Library and other landmark buildings.",
-    "cube.jpg",
+    "projects-back",
     "View projects",
     "/projects",
   ],
@@ -45,24 +85,55 @@ const benefits = [
 
 function Hero() {
   const [slide, setSlide] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [touching, setTouching] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setPlaying(!motion.matches);
+    const updateVisibility = () => setVisible(!document.hidden);
+    updateMotion();
+    updateVisibility();
+    motion.addEventListener("change", updateMotion);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      motion.removeEventListener("change", updateMotion);
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible || touching) return;
+    const timer = window.setTimeout(
+      () => setSlide((current) => (current + 1) % slides.length),
+      slideDuration,
+    );
+    return () => window.clearTimeout(timer);
+  }, [playing, visible, touching, slide]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   function move(direction: number) {
     setSlide((current) => (current + direction + slides.length) % slides.length);
   }
-  const [label, line, start, end, text, image, cta, link] = slides[slide] ?? slides[0];
+  const [label, line, start, end, text, , cta, link] = slides[slide] ?? slides[0];
   return (
     <section
       className="feature"
       aria-label="Highlights"
+      aria-roledescription="carousel"
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) setPlaying(false);
+      }}
       onTouchStart={(event) => {
+        setTouching(true);
         const touch = event.touches[0];
         swipe.current =
           touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
       }}
       onTouchCancel={() => {
+        setTouching(false);
         swipe.current = null;
       }}
       onTouchEnd={(event) => {
+        setTouching(false);
         const start = swipe.current;
         swipe.current = null;
         const end = event.changedTouches[0];
@@ -72,9 +143,19 @@ function Hero() {
           move(dx < 0 ? 1 : -1);
       }}
     >
-      <img key={image} className="scene" src={"/images/" + image} fetchPriority="high" alt="" />
+      {slides.map(([, , , , , image], index) => (
+        <img
+          key={image}
+          className="scene"
+          data-active={index === slide}
+          data-image={image}
+          src={"/banner%20images/isaac-h-grainger-s.image." + image + ".Woblo.jpg"}
+          fetchPriority={index === 0 ? "high" : "low"}
+          alt=""
+        />
+      ))}
       <div className="wrap stage">
-        <div className="copy" aria-live="polite">
+        <div className="copy" aria-live={playing ? "off" : "polite"} aria-atomic="true">
           <div className="eyebrow">{label}</div>
           <h1>
             {line}
@@ -83,12 +164,17 @@ function Hero() {
           </h1>
           <p>{text}</p>
           <div className="actions">
-            <Link to={link} className="action">
+            <Link
+              {...(link === "/products/caravan-stands"
+                ? { to: "/products/$slug" as const, params: { slug: "caravan-stands" } }
+                : { to: link })}
+              className="action"
+            >
               {cta}
               <ArrowRight />
             </Link>
-            <Link className="action outlined" to="/contact">
-              Talk to our team
+            <Link className="action outlined" to={link === "/contact" ? "/products" : "/contact"}>
+              {link === "/contact" ? "View products" : "Talk to our team"}
             </Link>
           </div>
         </div>
@@ -101,9 +187,20 @@ function Hero() {
           </button>
           <strong>0{slide + 1}</strong>
           <div className="track">
-            <div style={{ transform: "translateX(" + slide * 100 + "%)" }} />
+            <div
+              style={{
+                width: 100 / slides.length + "%",
+                transform: "translateX(" + slide * 100 + "%)",
+              }}
+            />
           </div>
           0{slides.length}
+          <button
+            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+            onClick={() => setPlaying((value) => !value)}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
         </div>
       </div>
     </section>
