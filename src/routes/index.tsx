@@ -1,0 +1,191 @@
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Factory, ShieldCheck, Settings2, Headset } from "lucide-react";
+import { ProductGrid } from "@/components/catalog";
+export const Route = createFileRoute("/")({ component: Index });
+const slides = [
+  [
+    "British engineering since 1864",
+    "Raised Access",
+    "Flooring",
+    "Pedestals",
+    "The UK's sole manufacturer of raised access flooring pedestals, tested and approved for all major systems.",
+    "hero.webp",
+    "Explore products",
+    "/products",
+  ],
+  [
+    "Our manufacturing",
+    "Designed and",
+    "made in",
+    "Britain",
+    "From standard components to bespoke parts, our engineers design and manufacture every pedestal in the UK.",
+    "newmanufacturepic.jpg",
+    "Our process",
+    "/manufacturing",
+  ],
+  [
+    "Featured projects",
+    "Supporting",
+    "British",
+    "landmarks",
+    "Explore the flooring systems beneath The Shard, Birmingham Library and other landmark buildings.",
+    "cube.jpg",
+    "View projects",
+    "/projects",
+  ],
+] as const;
+
+const benefits = [
+  [Factory, "UK Manufactured", "British made since 1864"],
+  [ShieldCheck, "Tested & Approved", "All major flooring systems"],
+  [Settings2, "Bespoke Solutions", "Made to your specification"],
+  [Headset, "Technical Support", "Speak to our engineers"],
+] as const;
+
+function Hero() {
+  const [slide, setSlide] = useState(0);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  function move(direction: number) {
+    setSlide((current) => (current + direction + slides.length) % slides.length);
+  }
+  const [label, line, start, end, text, image, cta, link] = slides[slide] ?? slides[0];
+  return (
+    <section
+      className="feature"
+      aria-label="Highlights"
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        swipe.current =
+          touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchCancel={() => {
+        swipe.current = null;
+      }}
+      onTouchEnd={(event) => {
+        const start = swipe.current;
+        swipe.current = null;
+        const end = event.changedTouches[0];
+        if (!start || !end) return;
+        const dx = end.clientX - start.x;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(end.clientY - start.y))
+          move(dx < 0 ? 1 : -1);
+      }}
+    >
+      <img key={image} className="scene" src={"/images/" + image} fetchPriority="high" alt="" />
+      <div className="wrap stage">
+        <div className="copy" aria-live="polite">
+          <div className="eyebrow">{label}</div>
+          <h1>
+            {line}
+            <br />
+            {start} <span>{end}</span>
+          </h1>
+          <p>{text}</p>
+          <div className="actions">
+            <Link to={link} className="action">
+              {cta}
+              <ArrowRight />
+            </Link>
+            <Link className="action outlined" to="/contact">
+              Talk to our team
+            </Link>
+          </div>
+        </div>
+        <div className="controls">
+          <button aria-label="Previous slide" onClick={() => move(-1)}>
+            <ArrowLeft />
+          </button>
+          <button aria-label="Next slide" onClick={() => move(1)}>
+            <ArrowRight />
+          </button>
+          <strong>0{slide + 1}</strong>
+          <div className="track">
+            <div style={{ transform: "translateX(" + slide * 100 + "%)" }} />
+          </div>
+          0{slides.length}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Index() {
+  return (
+    <>
+      <Hero />
+      <section className="benefits">
+        <div className="wrap grid4">
+          {benefits.map(([Icon, title, text]) => (
+            <div key={title}>
+              <Icon />
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap blockpad">
+        <div className="eyebrow">Designed &amp; manufactured in the UK</div>
+        <h2>Our product range</h2>
+        <ProductGrid />
+        <Link to="/products" className="more">
+          All products <ArrowRight />
+        </Link>
+      </section>
+      <section id="why" className="tint">
+        <div className="wrap blockpad split">
+          <img loading="lazy" src="/images/design3new.jpg" alt="Inside the Grainger factory" />
+          <div>
+            <div className="eyebrow">About us</div>
+            <h2>British engineering since 1864</h2>
+            <p>
+              Isaac H. Grainger’s is the sole UK manufacturer of raised access flooring pedestals.
+              Our pedestals are tested and approved for use with all major raised access flooring
+              systems.
+            </p>
+            <p>
+              Whether you need standard components or a custom design, our engineers help you choose
+              the right support, plan delivery and resolve installation questions.
+            </p>
+
+            <Link className="more" to="/about">
+              About Grainger <ArrowRight />
+            </Link>
+          </div>
+        </div>
+      </section>
+      <section className="wrap blockpad split">
+        <div>
+          <div className="eyebrow">Our projects</div>
+          <h2>Landmark installations</h2>
+          <p>
+            From The Shard in London to Birmingham Library, explore the raised flooring systems
+            behind six UK landmarks.
+          </p>
+          <Link className="more" to="/projects">
+            View projects <ArrowRight />
+          </Link>
+        </div>
+        <img
+          className="landmark"
+          src="/images/library.jpg"
+          loading="lazy"
+          alt="Birmingham Library"
+        />
+      </section>
+      <section id="contact">
+        <div className="wrap blockpad">
+          <div className="eyebrow">Get in touch</div>
+          <h2>Talk to our team</h2>
+          <Link to="/contact" className="action fit">
+            Contact us <ArrowRight />
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
